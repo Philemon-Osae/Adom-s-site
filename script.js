@@ -4,7 +4,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const $$ = (s, p = document) => [...p.querySelectorAll(s)];
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 1. NAV */
   const menuToggle = $("#menuToggle"), navLinks = $("#navLinks");
   if (menuToggle && navLinks) {
     const closeMenu = () => { navLinks.classList.remove("open"); menuToggle.classList.remove("active"); menuToggle.setAttribute("aria-expanded", "false"); document.body.classList.remove("menu-open"); };
@@ -18,7 +17,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", () => { if (window.innerWidth > 760) closeMenu(); });
   }
 
-  /* 2. TAGLINE */
   const tagEl = $("#rotatingTag");
   if (tagEl && !prefersReducedMotion) {
     const phrases = ["One Band, One Sound", "Pocket & Serving", "Trombonist · NADAMB"];
@@ -34,7 +32,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(typeLoop, 1600);
   }
 
-  /* 3. PROGRESS + REVEAL + NAV ACTIVE */
   const progress = $("#progress"), toTop = $("#toTop");
   const updateUI = () => {
     const st = window.scrollY || document.documentElement.scrollTop;
@@ -55,7 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
     sections.forEach(s => secObs.observe(s));
   }
 
-  /* 4. BRASS SYNTH */
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let actx = null, limiter = null, currentTone = "warm";
   const toneSettings = { warm: { vol: 0.22, filterMult: 3, q: 0.8, vibrato: 3 }, bright: { vol: 0.18, filterMult: 5, q: 0.7, vibrato: 4 }, soft: { vol: 0.16, filterMult: 2, q: 1.2, vibrato: 2 } };
@@ -100,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* 5. BOOKING ASSISTANT */
   const assistantButton = $("#pj-ai-btn"), assistantBox = $("#pj-ai-box"), assistantClose = $("#pj-ai-close"), assistantMessages = $("#pj-ai-messages"), assistantInput = $("#pj-ai-text"), assistantSend = $("#pj-ai-send");
   const booking = { event: "", date: "", location: "", details: "" };
   let bookingStep = 0, assistantStarted = false;
@@ -133,30 +128,30 @@ document.addEventListener("DOMContentLoaded", () => {
   if (assistantSend) assistantSend.addEventListener("click", sendAssistantMessage);
   if (assistantInput) assistantInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendAssistantMessage(); } });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && assistantBox?.classList.contains("open")) closeAssistant(); });
+  document.addEventListener("click", (e) => {
+    if (!assistantBox || !assistantBox.classList.contains("open")) return;
+    if (assistantBox.contains(e.target) || assistantButton.contains(e.target)) return;
+    closeAssistant();
+  });
 
-  /* 6. WHATSAPP LINKS */
   $$('a[href*="wa.me/"]').forEach(link => link.addEventListener("click", () => { if (typeof window.gtag === "function") window.gtag("event", "whatsapp_booking_click", { event_category: "booking", event_label: link.textContent.trim() }); }));
 
-  /* 7. AFRO-GOSPEL METRONOME */
   let grooveTimer = null, grooveStep = 0, grooveBpm = 92;
   const grooveStyle = $("#grooveStyle"), metroBpm2 = $("#metroBpm2"), metroLabel2 = $("#metroBpmLabel2"), metroToggle2 = $("#metroToggle2");
   function grooveTick() { const c = ctx(), t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = "square"; o.frequency.value = (grooveStep % 4 === 0) ? 1800 : 1200; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); o.connect(g); g.connect(limiter); o.start(); o.stop(t + 0.06); grooveStep++; }
   if (metroBpm2) metroBpm2.addEventListener("input", () => { grooveBpm = Number(metroBpm2.value); if (metroLabel2) metroLabel2.textContent = `${grooveBpm} BPM`; if (grooveTimer) { clearInterval(grooveTimer); grooveTimer = setInterval(grooveTick, 60000 / grooveBpm); } });
   if (metroToggle2) metroToggle2.addEventListener("click", () => { if (grooveTimer) { clearInterval(grooveTimer); grooveTimer = null; metroToggle2.textContent = "Start Groove"; } else { grooveStep = 0; grooveTick(); grooveTimer = setInterval(grooveTick, 60000 / grooveBpm); metroToggle2.textContent = "Stop Groove"; } });
 
-  /* 8. TRANSPOSE */
   const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const transposeBtn = $("#transposeBtn");
   if (transposeBtn) transposeBtn.addEventListener("click", () => { const idx = notes.indexOf($("#concertNote").value); const trom = notes[(idx - 2 + 12) % 12]; const chord = $("#concertChord").value; $("#transposeResult").textContent = `Piano ${$("#concertNote").value}${chord} → Trombone (Bb): ${trom}${chord} — Bass Clef`; });
 
-  /* 9. EAR GAME */
   let earTarget = null, earCorrect = 0, earTotal = 0;
   const earFreq = { C: 130.81, D: 146.83, E: 164.81, F: 174.61, G: 196, A: 220, B: 246.94 };
   const earPlay = $("#earPlay");
   if (earPlay) earPlay.addEventListener("click", () => { const keys = Object.keys(earFreq); earTarget = keys[Math.floor(Math.random() * keys.length)]; const fake = { dataset: { padId: "ear" }, classList: { add() {}, remove() {} } }; startPad(fake, earFreq[earTarget]); setTimeout(() => { try { stopPad(fake); } catch (_) {} }, 900); const fb = $("#earFeedback"); if (fb) fb.textContent = "Listen... now guess the note."; });
   $$(".pad[data-ear]").forEach(b => b.addEventListener("click", () => { if (!earTarget) return; earTotal++; if (b.dataset.ear === earTarget) { earCorrect++; $("#earFeedback").textContent = `Correct! That was ${earTarget}. Well done.`; } else $("#earFeedback").textContent = `Not quite. That was ${earTarget}, you picked ${b.dataset.ear}. Try again.`; $("#earScore").textContent = `Score: ${earCorrect} / ${earTotal}`; earTarget = null; }));
 
-  /* 10. QUOTE + TIMELINE + VOTING */
   let lastQuote = "";
   const quoteBtn = $("#quoteBtn");
   if (quoteBtn) quoteBtn.addEventListener("click", () => { const loc = $("#quoteLocation").value, hrs = $("#quoteHours").value; const travel = { accra: "Within Accra — low travel", cape: "Cape Coast / CCTU — transport + time", kumasi: "Kumasi — transport + accommodation may apply", other: "Other town — to confirm" }[loc]; lastQuote = `${travel} · Duration: ${hrs} hour(s)`; $("#quoteResult").textContent = `Estimate: ${lastQuote}. Send this on WhatsApp for final quote.`; });
@@ -168,7 +163,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const coverBtn = $("#coverBtn");
   if (coverBtn) coverBtn.addEventListener("click", () => { const s = $("#coverSuggest").value || "No suggestion yet"; window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello Adom, I suggest this cover: ${s}`)}`, "_blank"); });
 
-  /* 11. LEARN HUB */
   const slideMap = { C: "Position 1", D: "Position 4", E: "Position 2", F: "Position 1", G: "Position 4", A: "Position 2", B: "Position 4" };
   const slidePlay = $("#slidePlay");
   if (slidePlay) slidePlay.addEventListener("click", () => { const n = $("#slideNote").value; $("#slideResult").textContent = `Position: ${slideMap[n]} — ${n}`; const fake = { dataset: { padId: "slide" }, classList: { add() {}, remove() {} } }; const f = { C: 130.81, D: 146.83, E: 164.81, F: 174.61, G: 196, A: 220, B: 246.94 }[n]; startPad(fake, f); setTimeout(() => { try { stopPad(fake); } catch (_) {} }, 900); });
@@ -185,7 +179,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const quizSend = $("#quizSend");
   if (quizSend) quizSend.addEventListener("click", () => { window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello Adom, my lesson quiz: ${lastQuiz}. I want to start lessons.`)}`, "_blank"); });
 
-  /* 12. STUDIO + EVENT TOOLS */
   const studioForm = $("#studioForm");
   if (studioForm) studioForm.addEventListener("submit", (e) => { e.preventDefault(); const msg = `Hello Adom, I want remote trombone stems.\n\nName: ${$("#studioName").value}\nTrack: ${$("#studioLink").value}\nStyle: ${$("#studioStyle").value}\n\nPlease send quote.`; window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank"); });
   const beforeBtn = $("#beforeBtn");
@@ -199,7 +192,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const riderBtn = $("#riderBtn");
   if (riderBtn) riderBtn.addEventListener("click", () => { window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello Adom, please send your Technical Rider: Mic preference clip-on condenser or dynamic stand mic, Monitor: trombone + keys.`)}`, "_blank"); });
 
-  /* 13. FAN + PRODUCER */
   $$(".sound-btn").forEach(b => b.addEventListener("click", () => { const f = { wah: 174.61, fanfare: 196, shout: 220, jazz: 196 }[b.dataset.sound] || 196; const fake = { dataset: { padId: "sb" + Date.now() }, classList: { add() {}, remove() {} } }; startPad(fake, f); setTimeout(() => { try { stopPad(fake); } catch (_) {} }, 800); }));
   const shoutBtn = $("#shoutBtn");
   if (shoutBtn) shoutBtn.addEventListener("click", () => { const n = $("#shoutName").value.trim(), m = $("#shoutMsg").value.trim(); if (!n || !m) return; const p = document.createElement("p"); const s = document.createElement("strong"); s.textContent = n; p.appendChild(s); p.appendChild(document.createTextNode(m)); $("#shoutWall").prepend(p); $("#shoutName").value = ""; $("#shoutMsg").value = ""; });
