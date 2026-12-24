@@ -96,14 +96,30 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  /* TRAINED BOT v2 */
   const assistantButton = $("#pj-ai-btn"), assistantBox = $("#pj-ai-box"), assistantClose = $("#pj-ai-close"), assistantMessages = $("#pj-ai-messages"), assistantInput = $("#pj-ai-text"), assistantSend = $("#pj-ai-send");
   const booking = { event: "", date: "", location: "", details: "" };
-  let bookingStep = 0, assistantStarted = false;
+  let bookingStep = 0, assistantStarted = false, awaitingBooking = false;
   const whatsappNumber = "233534749409";
+  const ADOM_KNOWLEDGE = [
+    { keys: ["price","how much","cost","charge","fee","quote","amount"], answer: "Price depends on event type, location and hours. Use the Instant Quote Calculator on this page for an estimate — Within Accra is lowest travel, Cape Coast / Kumasi adds transport. For final price, I go collect your details and send to Adom on WhatsApp. Want to start booking?" },
+    { keys: ["where","location","based","accra","taifa","wakiiki"], answer: "Adom is based in Taifa–Wakiiki, Accra, Ghana. He travels for events — Accra, Cape Coast (CCTU), Kumasi and other towns. Where is your event?" },
+    { keys: ["when","available","free","date","friday","saturday","sunday"], answer: "Adom is available Friday to Sunday for church programmes and live events. Tell me your date and I will check with him. What date is your event?" },
+    { keys: ["teach","lesson","learn","training","student","beginner","brigade"], answer: "Yes! Adom trains others — Beginners, Brigade players and Church players. Breathing, embouchure, reading, pocket. Use the Lesson Quiz on this page to find your plan, or tell me: are you a beginner, brigade or church player?" },
+    { keys: ["studio","record","stem","track","beat","producer"], answer: "Yes! For studio, send your MP3/WAV demo via Google Drive link. Adom records real trombone stems — Highlife Brass, Gospel Worship Pads or Brigade Fanfare. What style do you want?" },
+    { keys: ["wedding","marriage","bridal"], answer: "Perfect for weddings! Adom plays Bridal Processional, Offertory, Praise Medley and Recessional. Use the Event Timeline Builder on this page to pick where you want trombone. What date is your wedding?" },
+    { keys: ["church","worship","programme","program","crusade","convention"], answer: "Adom plays for NADAMB — Northern Accra Diocese — and Methodist Brigade. Church programmes, conventions, crusades and parades na him main work. What church / programme be this?" },
+    { keys: ["who","about","adom","yourself","bio"], answer: "Adom Nyarko-Yeboah — Professional Trombonist, NADAMB, member of Association of Methodist Brigade, Civil Engineering student at CCTU. Focus: pocket and serving. One Band, One Sound." },
+    { keys: ["tiktok","instagram","facebook","social","follow"], answer: "Follow am: TikTok @nanakwadwo211, Instagram @nanakwadwo_573, Facebook Adom Nyarko-Yeboah. Links dey for Contact section too." },
+    { keys: ["phone","call","number","contact","whatsapp"], answer: "You fit call / WhatsApp Adom direct on 053 474 9409. Or I fit collect your booking here and send am to him for WhatsApp. Want to book?" },
+    { keys: ["hello","hi","hey","good morning","good afternoon","good evening","merry christmas","christmas"], answer: "Hello! Merry Christmas! Welcome to Adom's page. I fit help you book Adom, ask about lessons, studio or quote. What do you want to do today?" },
+    { keys: ["thank","thanks","great","nice"], answer: "You are welcome! Anything else? You fit ask about booking, lessons, studio or price." },
+  ];
+  function findKnowledge(msg){ const n = msg.toLowerCase(); for(const item of ADOM_KNOWLEDGE){ if(item.keys.some(k => n.includes(k))) return item.answer; } return null; }
   function openAssistant() {
     if (!assistantBox || !assistantButton) return;
     assistantBox.classList.add("open"); assistantBox.setAttribute("aria-hidden", "false"); assistantButton.setAttribute("aria-expanded", "true");
-    if (!assistantStarted) { assistantStarted = true; addBotMessage("Hello! Welcome to Adom's booking assistant."); addBotMessage("I can help collect your event details so you can send a booking enquiry directly to Adom."); showQuickOptions(["Church Programme", "Wedding / Event", "Studio Recording", "Concert / Live Show", "Trombone Training", "Other"]); }
+    if (!assistantStarted) { assistantStarted = true; addBotMessage("Hello! Merry Christmas! Welcome to Adom's booking assistant."); addBotMessage("I sabi answer questions about booking, price, lessons, studio, location and availability. Ask me anything, or tap one:"); showQuickOptions(["Book Adom","How much?","Trombone Lessons","Studio Recording","Where are you?","When are you free?"]); }
     setTimeout(() => { if (assistantInput) assistantInput.focus(); }, 200);
   }
   function closeAssistant() { if (!assistantBox || !assistantButton) return; assistantBox.classList.remove("open"); assistantBox.setAttribute("aria-hidden", "true"); assistantButton.setAttribute("aria-expanded", "false"); }
@@ -112,15 +128,26 @@ document.addEventListener("DOMContentLoaded", () => {
   function addUserMessage(m) { return addMessage(m, "user"); }
   function showQuickOptions(options) { if (!assistantMessages) return; const c = document.createElement("div"); c.className = "pj-quick"; options.forEach(opt => { const b = document.createElement("button"); b.type = "button"; b.textContent = opt; b.addEventListener("click", () => { c.remove(); handleAssistantMessage(opt); }); c.appendChild(b); }); assistantMessages.appendChild(c); assistantMessages.scrollTop = assistantMessages.scrollHeight; }
   function showWhatsAppLink() { if (!assistantMessages) return; const msg = ["Hello Adom, I would like to make a booking enquiry.", "", `Event: ${booking.event}`, `Date: ${booking.date}`, `Location: ${booking.location}`, `Additional details: ${booking.details || "Not provided"}`, "", "Please let me know your availability and booking details."].join("\n"); const link = document.createElement("a"); link.className = "pj-wa-link"; link.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Continue to WhatsApp ↗"; assistantMessages.appendChild(link); assistantMessages.scrollTop = assistantMessages.scrollHeight; }
-  function restartBooking() { booking.event = ""; booking.date = ""; booking.location = ""; booking.details = ""; bookingStep = 0; addBotMessage("No problem. Let's start again. What kind of event are you planning?"); showQuickOptions(["Church Programme", "Wedding / Event", "Studio Recording", "Concert / Live Show", "Trombone Training", "Other"]); }
+  function restartBooking() { booking.event = ""; booking.date = ""; booking.location = ""; booking.details = ""; bookingStep = 0; awaitingBooking = true; addBotMessage("Okay, let's start again. What kind of event are you planning?"); showQuickOptions(["Church Programme", "Wedding / Event", "Studio Recording", "Concert / Live Show", "Trombone Training", "Other"]); }
   function handleAssistantMessage(raw) {
     const msg = raw.trim(); if (!msg) return; addUserMessage(msg); const n = msg.toLowerCase();
     if (n === "restart" || n === "start again") { restartBooking(); return; }
-    if (bookingStep === 0) { booking.event = msg; bookingStep = 1; addBotMessage("Great! What date is the event? You can enter the date or say that it is not yet confirmed."); return; }
-    if (bookingStep === 1) { booking.date = msg; bookingStep = 2; addBotMessage("Where will the event take place? Please include the town or venue."); return; }
-    if (bookingStep === 2) { booking.location = msg; bookingStep = 3; addBotMessage("Any additional details Adom should know? For example, event time or music requirements. You can also type 'None'."); return; }
-    if (bookingStep === 3) { booking.details = n === "none" ? "None" : msg; bookingStep = 4; addBotMessage("Thank you! Your booking enquiry is ready. Please continue to WhatsApp to send these details to Adom. He will personally confirm availability."); showWhatsAppLink(); showQuickOptions(["Start again"]); return; }
-    if (bookingStep === 4) { if (n.includes("start")) restartBooking(); else addBotMessage("Your enquiry is ready. Use the WhatsApp link above to send it to Adom, or type 'restart' to prepare another enquiry."); }
+    if (awaitingBooking) {
+      if (bookingStep === 0) { booking.event = msg; bookingStep = 1; addBotMessage("Great! What date is the event? You can say not yet confirmed."); return; }
+      if (bookingStep === 1) { booking.date = msg; bookingStep = 2; addBotMessage("Where will the event take place? Town or venue?"); return; }
+      if (bookingStep === 2) { booking.location = msg; bookingStep = 3; addBotMessage("Any extra details? Time, music, etc. Type 'None' if none."); return; }
+      if (bookingStep === 3) { booking.details = n === "none" ? "None" : msg; bookingStep = 4; awaitingBooking = false; addBotMessage("Thank you! Your enquiry ready. Continue to WhatsApp to send to Adom. He go confirm himself."); showWhatsAppLink(); showQuickOptions(["Start again","Ask another question"]); return; }
+    }
+    if (n.includes("book") || n.includes("hire") || n.includes("want adom") || n.includes("church programme") || n.includes("wedding / event") || n.includes("concert")) {
+      awaitingBooking = true; bookingStep = 0;
+      addBotMessage("Let's book Adom. What kind of event be this?");
+      showQuickOptions(["Church Programme", "Wedding / Event", "Studio Recording", "Concert / Live Show", "Trombone Training", "Other"]);
+      return;
+    }
+    const trained = findKnowledge(msg);
+    if (trained) { addBotMessage(trained); if (n.includes("price") || n.includes("how much") || n.includes("lesson") || n.includes("teach")) { showQuickOptions(["Book Adom","Get Quote","Ask another question"]); } return; }
+    addBotMessage("I no fully understand that one, but I fit help with booking, price, lessons, studio, location or availability. Which one you want?");
+    showQuickOptions(["Book Adom","How much?","Trombone Lessons","Studio Recording"]);
   }
   function sendAssistantMessage() { if (!assistantInput) return; const m = assistantInput.value.trim(); if (!m) return; assistantInput.value = ""; handleAssistantMessage(m); }
   if (assistantButton) assistantButton.addEventListener("click", () => { if (assistantBox && assistantBox.classList.contains("open")) closeAssistant(); else openAssistant(); });
@@ -128,11 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (assistantSend) assistantSend.addEventListener("click", sendAssistantMessage);
   if (assistantInput) assistantInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendAssistantMessage(); } });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && assistantBox?.classList.contains("open")) closeAssistant(); });
-  document.addEventListener("click", (e) => {
-    if (!assistantBox || !assistantBox.classList.contains("open")) return;
-    if (assistantBox.contains(e.target) || assistantButton.contains(e.target)) return;
-    closeAssistant();
-  });
+  document.addEventListener("click", (e) => { if (!assistantBox || !assistantBox.classList.contains("open")) return; if (assistantBox.contains(e.target) || assistantButton.contains(e.target)) return; closeAssistant(); });
 
   $$('a[href*="wa.me/"]').forEach(link => link.addEventListener("click", () => { if (typeof window.gtag === "function") window.gtag("event", "whatsapp_booking_click", { event_category: "booking", event_label: link.textContent.trim() }); }));
 
