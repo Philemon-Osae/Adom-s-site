@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const tagEl = $("#rotatingTag");
   if (tagEl && !prefersReducedMotion) {
-    const phrases = ["One Band, One Sound", "Pocket & Serving", "Trombonist · NADAMB"];
+    const phrases = ["One Band, One Sound", "Serve The Song", "Trombonist · NADAMB"];
     let pi = 0, ci = phrases[0].length, deleting = false;
     const typeLoop = () => {
       const word = phrases[pi]; ci += deleting ? -1 : 1;
@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* TRAINED BOT v2 */
+  /* TRAINED BOT v2 — pocket jie */
   const assistantButton = $("#pj-ai-btn"), assistantBox = $("#pj-ai-box"), assistantClose = $("#pj-ai-close"), assistantMessages = $("#pj-ai-messages"), assistantInput = $("#pj-ai-text"), assistantSend = $("#pj-ai-send");
   const booking = { event: "", date: "", location: "", details: "" };
   let bookingStep = 0, assistantStarted = false, awaitingBooking = false;
@@ -105,11 +105,11 @@ document.addEventListener("DOMContentLoaded", () => {
     { keys: ["price","how much","cost","charge","fee","quote","amount"], answer: "Price depends on event type, location and hours. Use the Instant Quote Calculator on this page for an estimate — Within Accra is lowest travel, Cape Coast / Kumasi adds transport. For final price, I go collect your details and send to Adom on WhatsApp. Want to start booking?" },
     { keys: ["where","location","based","accra","taifa","wakiiki"], answer: "Adom is based in Taifa–Wakiiki, Accra, Ghana. He travels for events — Accra, Cape Coast (CCTU), Kumasi and other towns. Where is your event?" },
     { keys: ["when","available","free","date","friday","saturday","sunday"], answer: "Adom is available Friday to Sunday for church programmes and live events. Tell me your date and I will check with him. What date is your event?" },
-    { keys: ["teach","lesson","learn","training","student","beginner","brigade"], answer: "Yes! Adom trains others — Beginners, Brigade players and Church players. Breathing, embouchure, reading, pocket. Use the Lesson Quiz on this page to find your plan, or tell me: are you a beginner, brigade or church player?" },
+    { keys: ["teach","lesson","learn","training","student","beginner","brigade"], answer: "Yes! Adom trains others — Beginners, Brigade players and Church players. Breathing, embouchure, reading and playing with a band. Use the Lesson Quiz on this page to find your plan, or tell me: are you a beginner, brigade or church player?" },
     { keys: ["studio","record","stem","track","beat","producer"], answer: "Yes! For studio, send your MP3/WAV demo via Google Drive link. Adom records real trombone stems — Highlife Brass, Gospel Worship Pads or Brigade Fanfare. What style do you want?" },
     { keys: ["wedding","marriage","bridal"], answer: "Perfect for weddings! Adom plays Bridal Processional, Offertory, Praise Medley and Recessional. Use the Event Timeline Builder on this page to pick where you want trombone. What date is your wedding?" },
     { keys: ["church","worship","programme","program","crusade","convention"], answer: "Adom plays for NADAMB — Northern Accra Diocese — and Methodist Brigade. Church programmes, conventions, crusades and parades na him main work. What church / programme be this?" },
-    { keys: ["who","about","adom","yourself","bio"], answer: "Adom Nyarko-Yeboah — Professional Trombonist, NADAMB, member of Association of Methodist Brigade, Civil Engineering student at CCTU. Focus: pocket and serving. One Band, One Sound." },
+    { keys: ["who","about","adom","yourself","bio"], answer: "Adom Nyarko-Yeboah — Professional Trombonist, NADAMB, member of Association of Methodist Brigade, Civil Engineering student at CCTU. Focus: training others and serving. One Band, One Sound." },
     { keys: ["tiktok","instagram","facebook","social","follow"], answer: "Follow am: TikTok @nanakwadwo211, Instagram @nanakwadwo_573, Facebook Adom Nyarko-Yeboah. Links dey for Contact section too." },
     { keys: ["phone","call","number","contact","whatsapp"], answer: "You fit call / WhatsApp Adom direct on 053 474 9409. Or I fit collect your booking here and send am to him for WhatsApp. Want to book?" },
     { keys: ["hello","hi","hey","good morning","good afternoon","good evening","merry christmas","christmas"], answer: "Hello! Merry Christmas! Welcome to Adom's page. I fit help you book Adom, ask about lessons, studio or quote. What do you want to do today?" },
@@ -198,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   let lastQuiz = "";
   const quizBtn = $("#quizBtn");
-  if (quizBtn) quizBtn.addEventListener("click", () => { const exp = $("#quizExp").value, horn = $("#quizHorn").value, goal = $("#quizGoal").value; lastQuiz = `Experience: ${exp}, Own horn: ${horn}, Goal: ${goal} — Recommended: ${exp === "beginner" ? "1-on-1 Beginner (8 weeks)" : exp === "brigade" ? "Brigade Group + Parade Prep" : "Church Pocket + Worship Training"}`; $("#quizResult").textContent = lastQuiz; $("#quizSend").style.display = "inline-flex"; });
+  if (quizBtn) quizBtn.addEventListener("click", () => { const exp = $("#quizExp").value, horn = $("#quizHorn").value, goal = $("#quizGoal").value; lastQuiz = `Experience: ${exp}, Own horn: ${horn}, Goal: ${goal} — Recommended: ${exp === "beginner" ? "1-on-1 Beginner (8 weeks)" : exp === "brigade" ? "Brigade Group + Parade Prep" : "Church Worship Training"}`; $("#quizResult").textContent = lastQuiz; $("#quizSend").style.display = "inline-flex"; });
   const quizSend = $("#quizSend");
   if (quizSend) quizSend.addEventListener("click", () => { window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello Adom, my lesson quiz: ${lastQuiz}. I want to start lessons.`)}`, "_blank"); });
 
